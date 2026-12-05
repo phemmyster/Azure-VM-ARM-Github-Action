@@ -1,0 +1,25 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "vmName": {
+      "value": "femi-linux-pwd-vm"
+    },
+    "location": {
+      "value": "swedencentral"
+    },
+    "vmSize": {
+      "value": "Standard_B2s"
+    },
+    "adminUsername": {
+      "value": "adminuser"
+    },
+    "tags": {
+      "value": {
+        "Owner": "Femi",
+        "CostCenter": "Lab",
+        "Environment": "Development"
+      }
+    }
+  }
+}

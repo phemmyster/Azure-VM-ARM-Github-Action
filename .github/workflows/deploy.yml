@@ -1,0 +1,34 @@
+name: Deploy Azure Linux VM with Password
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: femi-vm-deployment
+  cancel-in-progress: false
+env:
+  RESOURCE_GROUP: femi-vm-password-rg
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Login to Azure
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+      - name: Validate, preview and deploy
+        env:
+          VM_ADMIN_PASSWORD: ${{ secrets.VM_ADMIN_PASSWORD }}
+          SSH_SOURCE_CIDR: ${{ vars.SSH_SOURCE_CIDR }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          python -c 'import ipaddress,os; n=ipaddress.ip_network(os.environ["SSH_SOURCE_CIDR"]); assert n.version == 4 and n.prefixlen == 32, "Use a single IPv4 /32"'
+          test -n "$VM_ADMIN_PASSWORD" || { echo "VM_ADMIN_PASSWORD is missing"; exit 1; }
+          args=(--resource-group "$RESOURCE_GROUP" --template-file infrastructure/azuredeploy.json --parameters @infrastructure/azuredeploy.parameters.json "adminPassword=$VM_ADMIN_PASSWORD" "sshSourceCidr=$SSH_SOURCE_CIDR")
+          az deployment group validate "${args[@]}"
+          az deployment group what-if "${args[@]}"
+          az deployment group create "${args[@]}" --mode Incremental --name "vm-${{ github.run_id }}" --query properties.outputs
+      - name: Verify VM
+        run: az vm list -g "$RESOURCE_GROUP" -d -o table
