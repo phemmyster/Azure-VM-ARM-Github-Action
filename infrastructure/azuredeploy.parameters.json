@@ -9,7 +9,7 @@
       "value": "swedencentral"
     },
     "vmSize": {
-      "value": "Standard_B2s"
+      "value": "Standard_B2ms"
     },
     "adminUsername": {
       "value": "adminuser"
