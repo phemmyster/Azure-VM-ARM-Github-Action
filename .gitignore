@@ -1,7 +1,7 @@
 *.pem
 *.key
 .env
-credentials.json
+#credentials.json
 azure-credentials.json
 id_rsa
 id_ed25519
